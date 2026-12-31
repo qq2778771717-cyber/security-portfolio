@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>示例 Writeup — PortSwigger SQL 注入 | yhpsec</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .article{max-width:820px;margin:0 auto;padding:52px 22px 80px}
+  .article h1{font-size:30px;margin:0 0 8px}
+  .meta{color:#8b98a5;font-size:13px;margin-bottom:34px}
+  .article h2{font-size:19px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid #1e2a38}
+  .article p,.article li{color:#c6d2dd}
+  pre{background:#0f1720;border:1px solid #1e2a38;border-radius:8px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6}
+  code{background:#0f1720;border:1px solid #1e2a38;border-radius:5px;padding:2px 7px;font-size:13px;color:#8fd3ff}
+  blockquote{border-left:3px solid #2f81f7;margin:18px 0;padding:6px 0 6px 16px;color:#8b98a5}
+  .warn{background:#1a1207;border:1px solid #4a3410;border-radius:8px;padding:14px 16px;color:#e0b872;font-size:14px}
+</style>
+</head>
+<body>
+<div class="article">
+  <p><a href="../index.html">← 返回</a></p>
+  <h1>示例：PortSwigger Lab — WHERE 子句 SQL 注入</h1>
+  <p class="meta">格式示例 · 用于演示 writeup 结构 · 实际记录请替换成你自己的靶场过程</p>
+
+  <div class="warn">
+    这是**格式模板**，不是战绩。真实发布前请用你自己在官方靶场（PortSwigger / THM / HTB）的实践替换，
+    并去掉任何真实目标、真实用户数据。
+  </div>
+
+  <h2>1. 目标与范围</h2>
+  <ul>
+    <li>平台：PortSwigger Web Security Academy（官方免费靶场）</li>
+    <li>关卡：SQL injection vulnerability in WHERE clause allowing retrieval of hidden data</li>
+    <li>难度：Apprentice</li>
+  </ul>
+
+  <h2>2. 侦察</h2>
+  <p>打开分类页，URL 形如：</p>
+  <pre>GET /filter?category=Gifts</pre>
+  <p>页面只返回 Gifts 分类下的商品。参数 <code>category</code> 直接进了 SQL 的 <code>WHERE</code> 子句，
+     是典型的注入点候选。</p>
+
+  <h2>3. 判断依据</h2>
+  <ul>
+    <li>参数是字符串型，且响应内容随参数变化</li>
+    <li>尝试单引号：<code>category=Gifts'</code> → 服务端 500 / SQL 报错</li>
+    <li>说明引号未被正确转义</li>
+  </ul>
+
+  <h2>4. 验证</h2>
+  <p>把条件改成恒真，让 <code>WHERE</code> 返回全部记录：</p>
+  <pre>GET /filter?category=Gifts' OR 1=1--</pre>
+  <p>结果：原本隐藏（未发布）的商品也被返回，说明注入成功、且能绕过业务过滤条件。</p>
+
+  <h2>5. 影响</h2>
+  <ul>
+    <li>可绕过分类过滤读取未发布商品</li>
+    <li>同一注入点若权限足够，可继续 UNION 读取其他表数据</li>
+  </ul>
+
+  <h2>6. 修复建议</h2>
+  <ol>
+    <li>使用参数化查询（Prepared Statement），不要拼接 SQL 字符串</li>
+    <li>对输入做类型校验（分类 ID 应为整数或白名单）</li>
+    <li>数据库账号最小权限，关闭详细报错回显</li>
+  </ol>
+
+  <h2>7. 我学到什么</h2>
+  <ul>
+    <li>字符串型注入的第一判断是单引号引发的报错差异</li>
+    <li><code>--</code> 后面的内容被注释掉，这是拼接语句的典型特征</li>
+    <li>写报告时“影响”比“payload”重要，甲方更关心能造成什么后果</li>
+  </ul>
+
+  <p style="margin-top:40px;color:#5a6b7d;font-size:13px">
+    本页内容仅针对官方靶场，不涉及任何真实站点。
+  </p>
+</div>
+</body>
+</html>
