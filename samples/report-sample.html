@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>网站安全体检报告 · 样例</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font: 11pt/1.75 "Songti SC","SimSun",-apple-system,"Microsoft YaHei",serif;
+    color: #1a1a1a; margin: 0; background: #fff;
+  }
+  .page { max-width: 760px; margin: 0 auto; padding: 8mm 0; }
+  h1 { font-size: 22pt; margin: 0 0 6pt; letter-spacing: 2px; }
+  h2 { font-size: 13pt; margin: 22pt 0 8pt; padding-bottom: 4pt; border-bottom: 1.5px solid #1a1a1a; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 6pt; }
+  p, li { margin: 4pt 0; }
+  .cover { text-align: center; padding: 40mm 0 30mm; border-bottom: 2px solid #1a1a1a; }
+  .cover .sub { color: #555; font-size: 12pt; letter-spacing: 1px; }
+  .cover .meta { margin-top: 28pt; font-size: 10.5pt; color: #333; line-height: 2.2; }
+  .cover .meta b { display: inline-block; width: 88px; text-align: right; margin-right: 10px; color: #666; font-weight: normal; }
+
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0 4pt; font-size: 10pt; }
+  th, td { border: 1px solid #bbb; padding: 6pt 8pt; vertical-align: top; }
+  th { background: #f0f0f0; font-weight: bold; text-align: left; }
+  td.c { text-align: center; }
+
+  .score { display: flex; gap: 14pt; margin: 10pt 0; }
+  .score div { flex: 1; border: 1px solid #bbb; padding: 10pt; text-align: center; }
+  .score .n { font-size: 20pt; font-weight: bold; display: block; line-height: 1.2; }
+
+  .lv { font-weight: bold; }
+  .lv-严重 { color: #b00020; }
+  .lv-高 { color: #d35400; }
+  .lv-中 { color: #b8860b; }
+  .lv-低 { color: #2e7d32; }
+
+  .box { border-left: 4px solid #1a1a1a; background: #f7f7f7; padding: 8pt 12pt; margin: 8pt 0; font-size: 10.5pt; }
+  code { background: #f2f2f2; padding: 1pt 4pt; font-family: Consolas,monospace; font-size: 9.5pt; }
+  pre { background: #f7f7f7; border: 1px solid #ddd; padding: 8pt 10pt; font-size: 9.5pt; overflow: auto; }
+  .foot { margin-top: 26pt; padding-top: 8pt; border-top: 1px solid #ccc; font-size: 9pt; color: #666; }
+  .no-print { background: #fffbe6; border: 1px solid #ffe58f; padding: 10pt; font-size: 10pt; margin-bottom: 16pt; }
+  @media print { .no-print { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="no-print">
+  <b>这是样例报告</b>（用本作品集站点做的真实检查，数据未经修改）。打印时这一栏会自动隐藏：
+  浏览器按 <code>Ctrl/Cmd + P</code> → 另存为 PDF 即可交付。
+</div>
+
+<div class="cover">
+  <p class="sub">WEB SECURITY HEALTH CHECK</p>
+  <h1>网站安全体检报告</h1>
+  <div class="meta">
+    <div><b>目标站点</b> qq2778771717-cyber.github.io/security-portfolio/</div>
+    <div><b>检查日期</b> 2026 年 12 月 31 日</div>
+    <div><b>报告编号</b> WHC-20261231-001</div>
+    <div><b>检查方式</b> 被动检查（公开页面访问 + 响应头分析）</div>
+    <div><b>报告版本</b> v1.0</div>
+  </div>
+</div>
+
+<h2>一、检查说明</h2>
+<p>本次检查仅对目标站点的<strong>公开可访问页面</strong>发起正常 HTTP 访问，分析服务器返回的安全相关响应头与配置特征，
+<strong>未发送任何攻击载荷，未尝试登录，未访问任何用户数据</strong>。检查结果不构成对站点全部安全状况的结论。</p>
+
+<h2>二、总体结论</h2>
+<div class="score">
+  <div><span class="n">1 / 6</span>安全头覆盖</div>
+  <div><span class="n">0</span>严重风险</div>
+  <div><span class="n">0</span>高危风险</div>
+  <div><span class="n">4</span>中低风险</div>
+</div>
+<div class="box">
+  <b>结论</b>：站点基础防护（HTTPS + HSTS）已具备，未发现信息泄露类高危问题。
+  主要短板是<strong>缺失浏览器侧防护头</strong>（CSP、nosniff、点击劫持防护、Referrer 策略），
+  一旦页面存在 XSS 或嵌入风险，浏览器端没有第二道防线。属于<strong>可低成本修复</strong>的配置类问题。
+</div>
+
+<h2>三、检查明细</h2>
+<table>
+  <tr><th style="width:31%">检查项</th><th style="width:13%" class="c">结果</th><th>实测值 / 说明</th></tr>
+  <tr>
+    <td>HTTPS 与 HSTS</td><td class="c lv-低">通过</td>
+    <td><code>strict-transport-security: max-age=31556952</code>，强制 HTTPS 生效</td>
+  </tr>
+  <tr>
+    <td>Content-Security-Policy</td><td class="c lv-中">缺失</td>
+    <td>未返回 CSP 头，浏览器无脚本来源限制，XSS 一旦存在即可直接执行</td>
+  </tr>
+  <tr>
+    <td>X-Content-Type-Options</td><td class="c lv-中">缺失</td>
+    <td>未设 <code>nosniff</code>，存在 MIME 类型嗅探导致的脚本执行风险</td>
+  </tr>
+  <tr>
+    <td>X-Frame-Options</td><td class="c lv-中">缺失</td>
+    <td>页面可被第三方 iframe 嵌入，存在点击劫持风险</td>
+  </tr>
+  <tr>
+    <td>Referrer-Policy</td><td class="c lv-低">缺失</td>
+    <td>跳转到外部站点时会带出完整来源地址</td>
+  </tr>
+  <tr>
+    <td>Permissions-Policy</td><td class="c lv-低">缺失</td>
+    <td>未限制摄像头、麦克风、定位等浏览器能力</td>
+  </tr>
+  <tr>
+    <td>版本信息泄露</td><td class="c lv-低">轻微</td>
+    <td><code>server: GitHub.com</code>，暴露托管平台（非敏感）</td>
+  </tr>
+</table>
+
+<h2>四、风险与整改建议</h2>
+
+<h3>1. 缺失 CSP（中风险）</h3>
+<p><b>可能后果</b>：若页面存在 XSS 注入点，攻击脚本可在访客浏览器中直接执行，窃取登录态或篡改页面内容。</p>
+<p><b>整改建议</b>：在响应头中增加最小可用策略，再按需放开：</p>
+<pre>Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'</pre>
+<p><b>注意</b>：本站托管于 GitHub Pages，<u>无法自定义响应头</u>。可行做法：① 前置 Cloudflare 代理并在其规则中注入头；② 使用支持自定义头的托管（Netlify/Vercel）；③ 在页面 <code>&lt;meta http-equiv="Content-Security-Policy"&gt;</code> 中声明（仅部分策略生效，作为临时缓解）。</p>
+
+<h3>2. 缺失 nosniff（中风险）</h3>
+<p><b>可能后果</b>：浏览器可能将上传的文件按声明外类型解析，导致静态资源被当作脚本执行。</p>
+<p><b>整改建议</b>：`X-Content-Type-Options: nosniff`</p>
+
+<h3>3. 缺失点击劫持防护（中风险）</h3>
+<p><b>可能后果</b>：攻击者可把本站嵌入自己的页面，诱导访客在透明层上点击，实施钓鱼式操作。</p>
+<p><b>整改建议</b>：`X-Frame-Options: DENY`，或用 CSP 的 <code>frame-ancestors 'none'</code></p>
+
+<h3>4. Referrer / Permissions 策略（低风险）</h3>
+<p><b>整改建议</b>：</p>
+<pre>Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()</pre>
+
+<h2>五、复测说明</h2>
+<p>完成整改后 <strong>15 日内可免费复测一次</strong>，复测报告仅列整改项对比结果。</p>
+
+<h2>六、免责声明</h2>
+<p>本报告基于 2026-12-31 单次被动检查结果，仅反映检查时点的公开配置状态，
+不代表系统不存在其他类型的安全问题（如业务逻辑漏洞、服务端注入、权限缺陷等）。
+主动测试需另行签署书面授权后进行。</p>
+
+<div class="foot">
+  检查方：yhpsec　|　联系方式：____________　|　报告生成时间：2026-12-31
+</div>
+
+</div>
+</body>
+</html>
